@@ -168,6 +168,15 @@ landing-nuxt/
 
 ## 6. Nhật Ký Công Việc (Recent Work Log)
 
+### Phiên làm việc: 27/11/2026 (Chiều) - Rolling Window
+- **Tạo Bộ Skill QA `headless-wp-landing-test` (`.agents/skills/headless-wp-landing-test/`)**:
+  - Đóng gói 1 skill chính (`SKILL.md` Progressive Disclosure) kèm 4 checklists (`responsive`, `seo`, `content`, `css`) và 3 scripts Node.js zero-dependency (`qa-helpers.mjs`, `check-seo.mjs`, `check-content.mjs`).
+  - Hỗ trợ đọc cấu hình động (`@theme` Tailwind v4 / `tailwind.config.*`, `nuxt.config.ts`, `/sitemap.xml`), chạy song song Node SSR checks + `browser` subagent, và xử lý `IntroOverlay` / `ScrollTrigger` trước khi đo `opacity: 0`.
+- **Chạy Thử QA Toàn Diện & Sửa Lỗi Thực Tế (`http://localhost:3000`)**:
+  - Sửa `check-content.mjs` fallback `HEAD` $\rightarrow$ `GET` cho Nitro `.get.ts` routes (`media.get.ts`) và sửa `check-seo.mjs` nhận diện `alt` boolean từ Vue 3 SSR (`0` false-positive; 59/59 assets hợp lệ).
+  - **`app/pages/contact.vue`**: Chuyển `useSeoMeta` sang `usePageSeo` (`ContactPage`, canonical, OG/Twitter, JSON-LD, `<html lang="vi">`) và nâng tiêu đề chính lên `<h1>`; `check-seo.mjs` & `check-content.mjs` đạt **0 Critical, 0 Warning** trên `/`, `/about`, `/contact`.
+  - **Browser QA (`1440×900`, `768×1024`, `375×812`)**: Pass `scrollWidth === innerWidth`, font `Lexend`, ScrollTrigger visibility, và mobile drawer.
+
 ### Phiên làm việc: 26/11/2026 (Cả ngày) - Rolling Window
 - **Intro Logo Overlay (`IntroOverlay.vue` & `index.vue`)**:
   - Tạo màn hình mở đầu 3 pha: khối Cyan bay từ trái vào giữa tách thành 2 hàng ngang vuông vức → lùi lấy đà & bẻ phối cảnh 3D (`rotateY` + `rotation`) thành dáng logo Teanis → vệt gió quét ngang, 3 khối bay vút hẳn ra ngoài khung hình, xé mây zoom-in nối vào `HeroSection` (`introDone`).
@@ -188,17 +197,7 @@ landing-nuxt/
   - Nâng cấp nhịp kể chuyện toàn trang: `HeroSection` exit parallax, `CompanyInfoSection` masked reveal & video scale, `TimelineSection` header-aware pin & active milestone focus, `VisionMissionSection` mở đối xứng, `PreFooterCtaSection` reveal không động trục Y.
   - `CoreValuesSection` $\rightarrow$ `BrandPhilosophySection`: Khắc phục header che tiêu đề bằng `getHeaderOffset()`, thêm bước ép 4 thẻ vào giữa rồi rơi xuống đáy nối sang giọt nước; thêm dao động lơ lửng liên tục (`play/pause` theo viewport) cho union shapes & monogram.
 
-### Phiên làm việc: 25/11/2026 (Sáng) - Rolling Window
-- **Chuẩn hóa UI/Layout Theo Figma (Header $\rightarrow$ Footer)**:
-  - `TheHeader`: Bỏ magnetic/parallax ở nút CTA, giảm hover logo xuống `hover:scale-[1.03]`.
-  - `HeroSection`: Dùng `Tech.svg` đúng kích thước `1170x283`, dời ambient glow lên trên tiêu đề, bung minh họa SVG tràn phải khỏi `max-w-[1400px]`.
-  - `CompanyInfoSection`, `TimelineSection`, `CoreValuesSection`, `BrandPhilosophySection`, `TheFooter`: Đồng bộ padding/margin/gap và màu nhấn `#0709a2` theo đúng Figma Nodes (`1:664`, `1:825`, `1:861`, `1:916`, `1:1250`).
-- **Tối Ưu GSAP & Clean Code (`/ponytail`)**:
-  - `CoreValuesSection`: Thêm `clearProps: 'opacity,color'` khi `progress >= 0.88` để giữ nguyên hover đổi SVG nền; gom 4 bước animation lặp thành mảng `steps`.
-  - `BrandPhilosophySection`: Chuyển hiệu ứng giọt nước sang `scrub: 1` (`top 65%`, `+=850`) và `clip-path: circle(...)` trên `.philosophy-cup-bg`; tách khối 4 thẻ nguyên tố sang `PhilosophyElementsGrid.vue` (giảm từ 872 xuống 353 dòng).
-  - `app/queries/aboutPage.ts`: Tách câu GraphQL query ra khỏi `useAboutPage.ts` và rút gọn `usePageSeo.ts`, `HeroSection.vue`; `npm run build` pass 100%.
-
-*(Lịch sử các phiên làm việc chi tiết trước ngày 25/11/2026 đã được lưu trữ tại [docs/archive/WORK_LOG_2026_11.md](file:///d:/wordpress/headless/landing-nuxt/docs/archive/WORK_LOG_2026_11.md)).*
+*(Lịch sử các phiên làm việc chi tiết từ 25/11/2026 (Sáng) trở về trước đã được lưu trữ tại [docs/archive/WORK_LOG_2026_11.md](file:///d:/wordpress/headless/landing-nuxt/docs/archive/WORK_LOG_2026_11.md)).*
 
 ---
 

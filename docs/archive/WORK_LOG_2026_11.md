@@ -6,6 +6,16 @@ Tài liệu này lưu trữ lịch sử các phiên làm việc và giai đoạn
 
 ## 1. Nhật Ký Chi Tiết Các Phiên Làm Việc Trước Đó
 
+### Phiên làm việc: 25/11/2026 (Sáng)
+- **Chuẩn hóa UI/Layout Theo Figma (Header $\rightarrow$ Footer)**:
+  - `TheHeader`: Bỏ magnetic/parallax ở nút CTA, giảm hover logo xuống `hover:scale-[1.03]`.
+  - `HeroSection`: Dùng `Tech.svg` đúng kích thước `1170x283`, dời ambient glow lên trên tiêu đề, bung minh họa SVG tràn phải khỏi `max-w-[1400px]`.
+  - `CompanyInfoSection`, `TimelineSection`, `CoreValuesSection`, `BrandPhilosophySection`, `TheFooter`: Đồng bộ padding/margin/gap và màu nhấn `#0709a2` theo đúng Figma Nodes (`1:664`, `1:825`, `1:861`, `1:916`, `1:1250`).
+- **Tối Ưu GSAP & Clean Code (`/ponytail`)**:
+  - `CoreValuesSection`: Thêm `clearProps: 'opacity,color'` khi `progress >= 0.88` để giữ nguyên hover đổi SVG nền; gom 4 bước animation lặp thành mảng `steps`.
+  - `BrandPhilosophySection`: Chuyển hiệu ứng giọt nước sang `scrub: 1` (`top 65%`, `+=850`) và `clip-path: circle(...)` trên `.philosophy-cup-bg`; tách khối 4 thẻ nguyên tố sang `PhilosophyElementsGrid.vue` (giảm từ 872 xuống 353 dòng).
+  - `app/queries/aboutPage.ts`: Tách câu GraphQL query ra khỏi `useAboutPage.ts` và rút gọn `usePageSeo.ts`, `HeroSection.vue`; `npm run build` pass 100%.
+
 ### Phiên làm việc: 20/11/2026 (Chiều & Cuối ngày)
 - **GSAP Animation 4 Thẻ Core Values (`CoreValuesSection`)**:
   - Ghim màn hình (`pin: true`, `scrub: 1.2`, `end: '+=2400'`) tuần tự 5 bước xuất hiện 4 thẻ (S $\rightarrow$ F $\rightarrow$ P $\rightarrow$ B), nháy hover flash màu, làm mờ các thẻ khác (`opacity: 0.2`) rồi trượt vào grid và xoay vòng tròn mũi tên giữa.

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default' })
 
-useSeoMeta({
-  title: 'Liên hệ — Teanis Technologies',
-  description: 'Hãy cho chúng tôi biết chúng tôi có thể giúp gì! Chia sẻ về lĩnh vực và nhu cầu của bạn, chúng tôi sẽ phản hồi sớm.'
+usePageSeo(undefined, {
+  title: 'Liên hệ',
+  description: 'Hãy cho chúng tôi biết chúng tôi có thể giúp gì! Chia sẻ về lĩnh vực và nhu cầu của bạn, chúng tôi sẽ phản hồi sớm.',
+  pagePath: '/contact',
+  schemaType: 'ContactPage'
 })
 
 const form = ref({
@@ -80,10 +82,10 @@ const contactChannels = [
     <section class="max-w-[1400px] mx-auto px-6 sm:px-8 xl:px-0 py-16 lg:py-24">
       <div class="max-w-full mx-auto">
         <!-- Title matching image -->
-        <h2 class="text-5xl/[1.5] lg:text-6xl/[1.5] font-bold text-[#141414] uppercase tracking-tight mb-4">
+        <h1 class="text-5xl/[1.5] lg:text-6xl/[1.5] font-bold text-[#141414] uppercase tracking-tight mb-4">
           HÃY CHO CHÚNG TÔI BIẾT <span class="text-[#00d1bc]">CHÚNG TÔI CÓ</span><br class="hidden sm:inline" />
           THỂ <span class="text-[#00d1bc]">GIÚP GÌ!</span>
-        </h2>
+        </h1>
         <p class="text-ds-16 sm:text-ds-18 text-gray-600 mb-12">
           Hãy chia sẻ về lĩnh vực và nhu cầu của bạn, chúng tôi sẽ phản hồi sớm.
         </p>
