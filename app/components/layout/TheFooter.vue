@@ -57,7 +57,7 @@ const socialLinks = [
 <template>
   <footer
     id="site-footer"
-    class="relative bg-[#0709a2] text-white pt-36 sm:pt-44 md:pt-48 lg:pt-[200px] pb-16 lg:pb-[28px] overflow-hidden"
+    class="relative bg-[#0709a2] text-white pt-12 sm:pt-14 md:pt-48 lg:pt-[200px] pb-12 sm:pb-16 lg:pb-[28px] overflow-hidden"
   >
     <!-- Background overlay / watermark (horizontal_02) -->
     <div

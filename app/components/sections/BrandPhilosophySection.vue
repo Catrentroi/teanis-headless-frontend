@@ -105,7 +105,6 @@ onMounted(() => {
       scale: 0.96,
       opacity: 0
     })
-    gsap.set('.water-drop-item', { y: 20, opacity: 0, scale: 0.75 })
     gsap.set(['.water-ripple-1', '.water-ripple-2', '.water-ripple-3', '.water-splash-glow'], {
       scale: 0.1,
       opacity: 0
@@ -124,8 +123,29 @@ onMounted(() => {
 
     const mm = gsap.matchMedia()
 
-    // Tablet & Desktop (>= 768px): Pin stage so water drop & text stay aligned in viewport
+    // Tablet & Desktop (>= 768px): Continuous water-drop entry + Pin stage (zero tween conflict with Lenis)
     mm.add('(min-width: 768px)', () => {
+      gsap.set('.water-drop-item', { y: 0, opacity: 1, scale: 1 })
+
+      const entryAnchorEl = stageEl?.parentElement || sectionRef.value
+      gsap.fromTo(
+        '.water-drop-entry',
+        { y: -24, opacity: 0, scale: 0.55 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: entryAnchorEl,
+            start: 'top 72%',
+            end: () => `top ${getHeaderOffset(12)}px`,
+            scrub: 0.35,
+            invalidateOnRefresh: true
+          }
+        }
+      )
+
       if (!prefersReducedMotion()) {
         if (subEl) gsap.set(subEl, { scale: 2.1, y: 120, opacity: 0 })
         if (titleBoxEl) gsap.set(titleBoxEl, { y: 20 })
@@ -138,10 +158,10 @@ onMounted(() => {
         scrollTrigger: {
           trigger: stageEl || sectionRef.value,
           start: () => `top ${getHeaderOffset(12)}px`,
-          end: '+=1500',
+          end: '+=1650',
           pin: stageEl || false,
           pinSpacing: true,
-          scrub: 1.2,
+          scrub: 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -150,37 +170,37 @@ onMounted(() => {
         }
       })
 
-      // Step 1 (0 -> 0.42): Giọt nước rơi xuống + Subtitle to (~80%) ở giữa màn hình
-      waterTl.to('.water-drop-item', { opacity: 1, scale: 1, duration: 0.1, ease: 'power1.out' }, 0)
-      waterTl.to('.water-drop-item', { y: impactY, duration: 0.42, ease: 'none' }, 0)
+      // Step 1 (0 -> 0.44): Giọt nước tiếp nối liên tục từ .water-drop-entry; Subtitle ẩn -> hiện to ở giữa
+      waterTl.to('.water-drop-item', { y: impactY, duration: 0.44, ease: 'none' }, 0)
       if (subEl && !prefersReducedMotion()) {
         waterTl.to(subEl, { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.04)
       }
 
-      // Step 2 (0.42 -> 0.74): Giọt nước chạm & tỏa sóng + nền ly loang; Subtitle lùi về trên, Title hiện dạng Quote
-      waterTl.to('.water-drop-item', { scaleX: 2.2, scaleY: 0.15, opacity: 0, duration: 0.07, ease: 'power1.out' }, 0.42)
-      waterTl.fromTo('.water-splash-glow', { scale: 0.15, opacity: 0.95 }, { scale: 2.4, opacity: 0, duration: 0.25, ease: 'power2.out', immediateRender: false }, 0.41)
-      waterTl.fromTo('.water-ripple-1', { scale: 0.1, opacity: 0.85, borderWidth: '2px' }, { scale: 2.6, opacity: 0, borderWidth: '0.5px', duration: 0.3, ease: 'power2.out', immediateRender: false }, 0.42)
-      waterTl.fromTo('.water-ripple-2', { scale: 0.1, opacity: 0.65 }, { scale: 3.4, opacity: 0, duration: 0.34, ease: 'power2.out', immediateRender: false }, 0.45)
-      waterTl.fromTo('.water-ripple-3', { scale: 0.1, opacity: 0.45 }, { scale: 4.3, opacity: 0, duration: 0.38, ease: 'power2.out', immediateRender: false }, 0.48)
-      waterTl.to('.philosophy-cup-bg', { clipPath: 'circle(160% at 50% 0%)', scale: 1, opacity: 1, duration: 0.44, ease: 'power3.inOut' }, 0.44)
+      // Step 2 (0.44 -> 0.76): Giọt nước chạm & tỏa sóng + nền ly loang; Subtitle lùi về trên, Title hiện dạng Quote
+      waterTl.to('.water-drop-item', { scaleX: 2.2, scaleY: 0.15, opacity: 0, duration: 0.07, ease: 'power1.out' }, 0.44)
+      waterTl.fromTo('.water-splash-glow', { scale: 0.15, opacity: 0.95 }, { scale: 2.4, opacity: 0, duration: 0.25, ease: 'power2.out', immediateRender: false }, 0.43)
+      waterTl.fromTo('.water-ripple-1', { scale: 0.1, opacity: 0.85, borderWidth: '2px' }, { scale: 2.6, opacity: 0, borderWidth: '0.5px', duration: 0.3, ease: 'power2.out', immediateRender: false }, 0.44)
+      waterTl.fromTo('.water-ripple-2', { scale: 0.1, opacity: 0.65 }, { scale: 3.4, opacity: 0, duration: 0.34, ease: 'power2.out', immediateRender: false }, 0.47)
+      waterTl.fromTo('.water-ripple-3', { scale: 0.1, opacity: 0.45 }, { scale: 4.3, opacity: 0, duration: 0.38, ease: 'power2.out', immediateRender: false }, 0.5)
+      waterTl.to('.philosophy-cup-bg', { clipPath: 'circle(160% at 50% 0%)', scale: 1, opacity: 1, duration: 0.44, ease: 'power3.inOut' }, 0.46)
 
       if (!prefersReducedMotion()) {
-        if (subEl) waterTl.to(subEl, { scale: 1, y: 0, duration: 0.26, ease: 'power2.inOut' }, 0.42)
-        if (quoteMarks?.length) waterTl.to(quoteMarks, { opacity: 0.25, scale: 1, duration: 0.16, ease: 'power2.out' }, 0.44)
+        if (subEl) waterTl.to(subEl, { scale: 1, y: 0, duration: 0.26, ease: 'power2.inOut' }, 0.44)
+        if (quoteMarks?.length) waterTl.to(quoteMarks, { opacity: 0.25, scale: 1, duration: 0.16, ease: 'power2.out' }, 0.46)
         if (wordEls?.length) {
-          waterTl.to(wordEls, { y: 0, opacity: 1, duration: 0.16, stagger: 0.01, ease: 'sine.out' }, 0.44)
+          waterTl.to(wordEls, { y: 0, opacity: 1, duration: 0.16, stagger: 0.01, ease: 'sine.out' }, 0.46)
         }
 
         // Step 3 (0.72 -> 1.08): Description hiện lên hẳn xong rồi dấu Quote mới mờ dần đi
-        if (titleBoxEl) waterTl.to(titleBoxEl, { y: 0, duration: 0.16, ease: 'power2.out' }, 0.7)
-        if (introEl) waterTl.to(introEl, { y: 0, opacity: 1, duration: 0.2, ease: 'power2.out' }, 0.74)
+        if (titleBoxEl) waterTl.to(titleBoxEl, { y: 0, duration: 0.16, ease: 'power2.out' }, 0.72)
+        if (introEl) waterTl.to(introEl, { y: 0, opacity: 1, duration: 0.2, ease: 'power2.out' }, 0.76)
         if (quoteMarks?.length) waterTl.to(quoteMarks, { opacity: 0, duration: 0.14, ease: 'power1.out' }, 0.94)
       }
     })
 
     // Mobile (< 768px): Unpinned smooth sequence
     mm.add('(max-width: 767px)', () => {
+      gsap.set('.water-drop-item', { y: 20, opacity: 0, scale: 0.75 })
       const mobileTl = gsap.timeline({
         scrollTrigger: {
           trigger: stageEl || sectionRef.value,
@@ -362,7 +382,7 @@ onUnmounted(() => {
   <section
     id="brand-philosophy"
     ref="sectionRef"
-    class="py-20 lg:pt-20 lg:pb-[60px] relative overflow-visible transition-colors duration-300"
+    class="py-12 lg:pt-8 lg:pb-[60px] relative overflow-visible transition-colors duration-300"
     :style="{ backgroundColor: bgColor }"
   >
     <!-- Background Layers (Thứ tự Figma: Frame1 -> Vector -> Union -> Frame) -->
@@ -445,22 +465,30 @@ onUnmounted(() => {
     <div class="max-w-[1400px] mx-auto px-[15px] w-full relative z-10">
 
       <!-- Pinned Intro Stage: Water Drop + 3-Step Storytelling Header -->
-      <div class="philosophy-intro-stage relative min-h-[540px] lg:min-h-[640px] flex flex-col items-center justify-center mb-[50px] lg:mb-[100px]">
+      <div class="philosophy-intro-stage relative min-h-[380px] sm:min-h-[460px] lg:min-h-[640px] flex flex-col items-center justify-center mb-8 lg:mb-[100px]">
         <!-- Water Drop & Ripples pinned inside stage -->
-        <div class="water-drop-effect-wrapper absolute inset-0 z-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-          <div class="water-drop-item absolute left-1/2 -translate-x-1/2 top-0 pointer-events-none">
-            <svg width="40" height="56" viewBox="0 0 40 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_4px_16px_rgba(113,113,122,0.35)]">
-              <path d="M20 0C20 0 0 28 0 38C0 47.941 8.954 56 20 56C31.046 56 40 47.941 40 38C40 28 20 0 20 0Z" fill="url(#water_drop_grad)" stroke="rgba(255, 255, 255, 0.7)" stroke-width="0.8" />
-              <ellipse cx="14" cy="34" rx="4.5" ry="8" fill="white" fill-opacity="0.65" transform="rotate(-18 14 34)" />
-              <defs>
-                <linearGradient id="water_drop_grad" x1="20" y1="0" x2="20" y2="56" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FFFFFF" stop-opacity="0.95" />
-                  <stop offset="0.4" stop-color="#E4E4E7" stop-opacity="0.9" />
-                  <stop offset="0.85" stop-color="#A1A1AA" stop-opacity="0.85" />
-                  <stop offset="1" stop-color="#71717A" stop-opacity="0.95" />
-                </linearGradient>
-              </defs>
-            </svg>
+        <div
+          class="water-drop-effect-wrapper absolute inset-0 z-0 pointer-events-none select-none"
+          style="overflow-x: clip; overflow-y: visible;"
+          aria-hidden="true"
+        >
+          <div class="absolute inset-x-0 top-0 flex justify-center pointer-events-none">
+            <div class="water-drop-entry pointer-events-none will-change-transform">
+              <div class="water-drop-item pointer-events-none will-change-transform">
+                <svg width="40" height="56" viewBox="0 0 40 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_4px_16px_rgba(113,113,122,0.35)]">
+                  <path d="M20 0C20 0 0 28 0 38C0 47.941 8.954 56 20 56C31.046 56 40 47.941 40 38C40 28 20 0 20 0Z" fill="url(#water_drop_grad)" stroke="rgba(255, 255, 255, 0.7)" stroke-width="0.8" />
+                  <ellipse cx="14" cy="34" rx="4.5" ry="8" fill="white" fill-opacity="0.65" transform="rotate(-18 14 34)" />
+                  <defs>
+                    <linearGradient id="water_drop_grad" x1="20" y1="0" x2="20" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FFFFFF" stop-opacity="0.95" />
+                      <stop offset="0.4" stop-color="#E4E4E7" stop-opacity="0.9" />
+                      <stop offset="0.85" stop-color="#A1A1AA" stop-opacity="0.85" />
+                      <stop offset="1" stop-color="#71717A" stop-opacity="0.95" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
           </div>
           <div class="water-ripples-container absolute top-[360px] lg:top-[480px] left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
             <div
@@ -475,18 +503,18 @@ onUnmounted(() => {
 
         <!-- Header: Subtitle (80% center -> top) + Title (Quote -> h2) + Intro -->
         <div class="philosophy-header relative z-10 flex flex-col items-center text-center w-full">
-          <div v-if="subtitle || title" class="philosophy-subtitle-zoom flex items-center justify-center gap-2.5 mb-8 lg:mb-[80px] origin-center">
+          <div v-if="subtitle || title" class="philosophy-subtitle-zoom flex items-center justify-center gap-2.5 mb-5 lg:mb-[80px] origin-center">
             <img
               src="/images/philosophy/dot-shape.svg"
               alt="Icon"
               class="w-6 h-6.5 object-contain shrink-0"
             />
-            <span class="text-ds-24 font-bold text-[#141414] tracking-tight">
+            <span class="text-ds-20 sm:text-ds-24 font-bold text-[#141414] tracking-tight">
               {{ subtitle || title }}
             </span>
           </div>
 
-          <div v-if="title && subtitle" class="philosophy-title-quote relative w-[90%] mx-auto mb-10">
+          <div v-if="title && subtitle" class="philosophy-title-quote relative w-[92%] sm:w-[90%] mx-auto mb-6 lg:mb-10">
             <span aria-hidden="true" class="philosophy-quote-mark hidden md:block absolute -left-8 -top-6 text-7xl font-serif text-[#00d1bc] leading-none select-none opacity-0">“</span>
             <h2 class="text-2xl sm:text-3xl lg:text-ds-36 font-semibold text-[#141414] leading-[1.45]">
               <span
@@ -515,7 +543,7 @@ onUnmounted(() => {
 
 
       <!-- Logo Teanis lớn ở giữa -->
-      <div v-if="brandLogo" class="w-full flex items-center justify-center mb-[50px] lg:mb-[260px]">
+      <div v-if="brandLogo" class="w-full flex items-center justify-center my-[5rem] sm:mb-12 lg:mb-[260px]">
         <img
           :src="brandLogo"
           alt="Teanis Brand Logo"
@@ -535,7 +563,7 @@ onUnmounted(() => {
       <div
         v-if="symbolVideo || symbolIcon || symbolTitle || symbolDesc"
         id="monogram-block"
-        class="w-full mx-auto flex flex-col lg:flex-row gap-10 lg:gap-16 xl:gap-[116px] items-center justify-between py-12 lg:p-[100px] mb-5 lg:mb-[20px]"
+        class="w-full mx-auto flex flex-col lg:flex-row gap-8 lg:gap-16 xl:gap-[116px] items-center justify-between py-8 lg:p-[100px] lg:mb-[20px]"
       >
         <!-- Khối hộp icon Monogram (Trái) -->
         <div
@@ -587,8 +615,8 @@ onUnmounted(() => {
       </div>
 
       <!-- Slogan kết luận cố định bằng code từ local (Figma 1:1015 — py: 60px) -->
-      <div class="py-8 lg:py-[60px] text-center select-none lg:pb-[100px]">
-        <p class="text-4xl sm:text-6xl lg:text-ds-82 font-normal uppercase">
+      <div class="py-12 pb-6 lg:py-[60px] text-center select-none lg:pb-[100px]">
+        <p class="text-3xl sm:text-5xl lg:text-ds-82 font-normal uppercase">
           <span class="text-[#141414]">SHAPE UP FOR <span class="text-[#00D1BC]">GROWTH</span></span>
         </p>
       </div>

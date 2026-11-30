@@ -35,18 +35,20 @@ onMounted(() => {
 
     if (prefersReducedMotion()) return
 
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
     const cards = [
-      { sel: '.vision-card', fromX: -24 },
-      { sel: '.mission-card', fromX: 24 }
+      { sel: '.vision-card', fromX: isMobile ? 0 : -24, fromY: isMobile ? 16 : 0 },
+      { sel: '.mission-card', fromX: isMobile ? 0 : 24, fromY: isMobile ? 16 : 0 }
     ]
-    cards.forEach(({ sel, fromX }) => {
+    cards.forEach(({ sel, fromX, fromY }) => {
       const el = sectionRef.value?.querySelector(sel)
       if (!el) return
       gsap.fromTo(
         el,
-        { x: fromX, opacity: 0 },
+        { x: fromX, y: fromY, opacity: 0 },
         {
           x: 0,
+          y: 0,
           opacity: 1,
           ease: 'none',
           scrollTrigger: {
@@ -70,19 +72,19 @@ onUnmounted(() => {
   <section
     id="vision-mission"
     ref="sectionRef"
-    class="pt-20 lg:pt-32 pb-8 lg:pb-10 relative overflow-hidden transition-colors duration-300"
+    class="py-12 sm:py-16 lg:pt-32 lg:pb-10 relative overflow-hidden transition-colors duration-300"
     :style="{ backgroundColor: bgColor }"
   >
     <div class="max-w-[1400px] mx-auto px-[15px]">
       
       <!-- Section Header Badge & Subtitle (Figma node 1:837) -->
-      <div class="vm-header flex flex-col items-center justify-center text-center mb-12 lg:mb-[100px]">
+      <div class="vm-header flex flex-col items-center justify-center text-center mb-8 lg:mb-[100px]">
         <!-- 4 Cyan Squares Badge with Subtitle -->
-        <div class="flex items-center justify-center gap-2.5 mb-6">
-          <div class="vm-dot">
+        <div class="flex items-center justify-center gap-2.5 mb-4 lg:mb-6">
+          <div class="vm-dot shrink-0">
             <img src="/images/company/dot.svg" alt="dot" class="w-full h-full">
           </div>
-          <span class="text-ds-24 font-bold text-[#141414] tracking-tight">
+          <span class="text-lg sm:text-ds-24 font-bold text-[#141414] tracking-tight">
             {{ subtitle }}
           </span>
         </div>
@@ -90,7 +92,7 @@ onUnmounted(() => {
         <!-- Optional Big Section Title (36px) -->
         <h2
           v-if="title"
-          class="text-2xl sm:text-3xl lg:text-ds-36 font-semibold text-[#141414] max-w-[900px] mb-6"
+          class="text-2xl sm:text-3xl lg:text-ds-36 font-semibold text-[#141414] max-w-[900px] mb-4 lg:mb-6"
         >
           {{ title }}
         </h2>
@@ -147,11 +149,11 @@ onUnmounted(() => {
             <h3 class="text-2xl sm:text-3xl lg:text-ds-36 font-bold text-[#141414] mb-3 lg:mb-5">
               {{ missionTitle }}
             </h3>
-            <ul class="flex flex-col gap-2.5 max-w-[480px] text-center">
+            <ul class="flex flex-col gap-2.5 max-w-[480px] text-left">
               <li
                 v-for="item in missionItems"
                 :key="item"
-                class="mission-item flex items-start gap-2.5 text-[#141414] text-ds-16 sm:text-ds-18 font-normal justify-center"
+                class="mission-item flex items-start gap-2.5 text-[#141414] text-ds-16 sm:text-ds-18 font-normal justify-start"
               >
                 <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#141414] shrink-0" />
                 <span>{{ item }}</span>

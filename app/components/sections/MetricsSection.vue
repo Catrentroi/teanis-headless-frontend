@@ -95,21 +95,21 @@ onUnmounted(() => {
   <section
     v-if="metrics && metrics.length > 0"
     ref="sectionRef"
-    class="py-16 lg:py-20 transition-colors duration-300"
+    class="py-10 sm:py-12 lg:py-20 transition-colors duration-300"
     :style="{ backgroundColor: bgColor || '#F0F0F0' }"
   >
     <div class="max-w-[1400px] mx-auto px-[15px]">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 xl:grid-cols-none xl:flex xl:justify-between xl:gap-0">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 xl:grid-cols-none xl:flex xl:justify-between xl:gap-0">
         <div
           v-for="(metric, index) in metrics"
           :key="index"
-          class="metric-card flex flex-col items-center justify-center py-6 px-4 xl:py-0 xl:px-0 xl:w-[200px] xl:min-h-[140px] text-center"
+          class="metric-card flex flex-col items-center justify-start xl:justify-center py-3 px-2 sm:py-4 sm:px-4 xl:py-0 xl:px-0 xl:w-[200px] xl:min-h-[140px] text-center"
         >
           <span class="text-4xl sm:text-5xl lg:text-6xl xl:text-[90px] xl:leading-[135px] xl:tracking-normal font-bold text-[#141414] tracking-tight leading-none">
             {{ displayValues[index] || metric.value }}
           </span>
 
-          <span class="mt-3 text-[#141414] font-bold text-ds-16 sm:text-ds-20">
+          <span class="mt-3 text-[#141414] font-bold text-ds-16 md:text-[15px] lg:text-ds-20 whitespace-nowrap">
             {{ metric.label }}
           </span>
 

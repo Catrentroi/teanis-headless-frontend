@@ -93,18 +93,18 @@ onUnmounted(() => {
     class="fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#d8faf5] via-[#baf5ed] to-[#a7f2e7] select-none origin-center"
     aria-hidden="true"
   >
-    <!-- Multi-layered Cloud Banks (pure radial-gradient, zero expensive CSS blur filter) -->
+    <!-- Multi-layered Cloud Banks (closest-side prevents rectangular hard vertical seam on tall mobile screens) -->
     <div
-      class="intro-cloud-left pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 w-[80vw] max-w-[920px] h-[90vh] will-change-transform"
-      style="background: radial-gradient(circle, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.55) 45%, rgba(255,255,255,0) 72%);"
+      class="intro-cloud-left pointer-events-none absolute -left-1/4 top-1/2 -translate-y-1/2 w-[110vw] max-w-[920px] h-[90vh] will-change-transform"
+      style="background: radial-gradient(closest-side circle, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.5) 55%, rgba(255,255,255,0) 100%);"
     />
     <div
-      class="intro-cloud-right pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 w-[80vw] max-w-[920px] h-[90vh] will-change-transform"
-      style="background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.5) 45%, rgba(255,255,255,0) 72%);"
+      class="intro-cloud-right pointer-events-none absolute -right-1/4 top-1/2 -translate-y-1/2 w-[110vw] max-w-[920px] h-[90vh] will-change-transform"
+      style="background: radial-gradient(closest-side circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.45) 55%, rgba(255,255,255,0) 100%);"
     />
     <div
       class="intro-cloud-center pointer-events-none absolute inset-0 will-change-transform"
-      style="background: radial-gradient(circle, rgba(255,255,255,0.75) 0%, rgba(230,251,248,0.45) 42%, rgba(255,255,255,0) 72%);"
+      style="background: radial-gradient(closest-side circle, rgba(255,255,255,0.75) 0%, rgba(230,251,248,0.4) 55%, rgba(255,255,255,0) 100%);"
     />
 
     <!-- Wind Streaks (Ventus speed lines) -->

@@ -110,7 +110,7 @@ onUnmounted(() => {
   <section
     id="company-info"
     ref="sectionRef"
-    class="py-20 lg:pt-32 lg:pb-[100px] relative overflow-hidden transition-colors duration-300"
+    class="py-12 sm:py-16 lg:pt-32 lg:pb-[100px] relative overflow-hidden transition-colors duration-300"
     :style="{
       backgroundColor: bgColor,
       backgroundImage: bgImage ? `url(${bgImage})` : undefined,
@@ -128,7 +128,7 @@ onUnmounted(() => {
     <div class="max-w-[1400px] mx-auto px-[15px] w-full">
 
       <!-- Section Title Badge (Figma node 1:665) -->
-      <div class="info-reveal flex items-center mb-[36px] gap-[10px]">
+      <div class="info-reveal flex items-center mb-6 lg:mb-[36px] gap-[10px]">
         <div class="shrink-0">
           <img src="/images/company/dot.svg" alt="dot" class="w-full h-full">
         </div>
@@ -138,13 +138,13 @@ onUnmounted(() => {
       </div>
 
       <!-- 2-column layout matching Figma node 1:666 (Company Overview) -->
-      <div class="flex flex-col lg:flex-row lg:items-center gap-12 lg:gap-[32px]">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-8 lg:gap-[32px]">
 
         <!-- Left Column: Details (Figma node 1:667 — w: 684px, pt: 40px, pr: 40px) -->
         <div class="w-full lg:w-[684px] lg:shrink-0 lg:pt-[40px] lg:pr-[40px]">
 
           <!-- Brand Title & Phonetic (Figma node 1:668 — mb: 40px to content) -->
-          <div class="info-reveal mb-[40px]">
+          <div class="info-reveal mb-6 lg:mb-[40px]">
             <h2 class="text-2xl sm:text-3xl lg:text-ds-36 font-medium text-[#141414] mb-[12px]">
               <span class="text-[#00d1bc]">Teanis</span> Technologies
             </h2>
@@ -299,7 +299,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Below Card Row: Note & "View Profile" CTA Button (Figma node 1:773) -->
-          <div v-if="profileNote || ctaText" class="w-full flex flex-col sm:flex-row items-center justify-center gap-[20px] mt-[45px] py-[10px] pl-[20px] pr-[10px]">
+          <div v-if="profileNote || ctaText" class="w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-[20px] mt-6 sm:mt-8 lg:mt-[45px] py-2 lg:py-[10px] px-0 lg:pl-[20px] lg:pr-[10px]">
             <span v-if="profileNote" class="text-[#141414] text-ds-18 font-normal text-center sm:text-left">
               {{ profileNote }}
             </span>

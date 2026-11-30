@@ -209,7 +209,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="gridRef" class="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8 w-full mb-24 sm:mb-28 lg:mb-[260px] lg:py-[60px]">
+  <div ref="gridRef" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 w-full mb-10 sm:mb-16 lg:mb-[260px] lg:py-[60px]">
     <!-- 1. TERRA Card -->
     <div
       ref="terraCardRef"

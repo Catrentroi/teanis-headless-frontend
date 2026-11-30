@@ -183,14 +183,14 @@ const milestoneConfigs = [
   <section
     id="timeline"
     ref="sectionRef"
-    class="timeline-section min-h-screen flex flex-col justify-center py-20 lg:py-[128px] relative overflow-hidden transition-colors duration-300"
+    class="timeline-section pt-12 pb-4 sm:pt-16 sm:pb-6 lg:min-h-screen lg:py-[128px] flex flex-col justify-center relative overflow-hidden transition-colors duration-300"
     :style="{ backgroundColor: bgColor }"
   >
     <!-- Standard 1400px container matching Figma node 1:825 -->
     <div class="max-w-[1400px] mx-auto px-[15px] w-full">
 
       <!-- Header Section (Figma node 1:826 — gap: 24px, mb: 100px to track) -->
-      <div v-if="title || description" class="timeline-header flex flex-col gap-[24px] mb-12 lg:mb-[100px]">
+      <div v-if="title || description" class="timeline-header flex flex-col gap-4 lg:gap-[24px] mb-6 lg:mb-[100px]">
         <!-- Title Badge with Dot Shape (Figma node 1:827) -->
         <div v-if="title" class="flex items-center gap-2.5">
           <img
@@ -242,7 +242,7 @@ const milestoneConfigs = [
       <div
         v-if="items?.length"
         ref="trackRef"
-        class="timeline-track timeline-scrollbar w-full overflow-x-auto overflow-y-hidden xl:overflow-visible pb-6 xl:pb-0"
+        class="timeline-track timeline-scrollbar w-full overflow-x-auto overflow-y-hidden xl:overflow-visible pb-[46px] xl:pb-0"
         @scroll="updateScrollButtons"
       >
         <div class="relative min-w-[1385px] xl:min-w-0 xl:w-full min-h-[415px] flex items-end gap-[38px]">
@@ -327,20 +327,12 @@ const milestoneConfigs = [
 </template>
 
 <style scoped>
-/* Thin visible horizontal scrollbar on mobile/tablet so users know more milestones exist */
+/* Hide horizontal scrollbar on mobile/tablet; navigation uses swipe or arrow buttons */
 .timeline-scrollbar::-webkit-scrollbar {
-  height: 5px;
-}
-.timeline-scrollbar::-webkit-scrollbar-track {
-  background: #e5e7eb;
-  border-radius: 9999px;
-}
-.timeline-scrollbar::-webkit-scrollbar-thumb {
-  background: #00d1bc;
-  border-radius: 9999px;
+  display: none;
 }
 .timeline-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #00d1bc #e5e7eb;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>
