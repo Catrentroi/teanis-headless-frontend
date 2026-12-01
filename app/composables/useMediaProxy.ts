@@ -6,8 +6,14 @@
 export function useMediaProxy() {
   function proxyUrl(wpMediaUrl?: string | null, fallback: string = ''): string {
     if (!wpMediaUrl) return fallback
-    // Ảnh local (đã trong /public) thì giữ nguyên, không proxy
-    if (wpMediaUrl.startsWith('/') || wpMediaUrl.startsWith('data:')) return wpMediaUrl
+    // Ảnh local (đã trong /public) hoặc file video thì giữ nguyên, không proxy
+    if (
+      wpMediaUrl.startsWith('/') ||
+      wpMediaUrl.startsWith('data:') ||
+      /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(wpMediaUrl)
+    ) {
+      return wpMediaUrl
+    }
     return `/api/media?url=${encodeURIComponent(wpMediaUrl)}`
   }
 

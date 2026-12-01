@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const isMenuOpen = ref(false)
 const isScrolled = ref(false)
-const scrollProgress = ref(0)
 
 const navLinks = [
   { label: 'Giới thiệu', href: '/', active: true },
@@ -16,16 +15,12 @@ function toggleMenu() {
   isMenuOpen.value = !isMenuOpen.value
 }
 
-// 60fps scroll listener for compact navbar & reading progress bar
+// 60fps scroll listener for compact navbar
 let ticking = false
 function handleScroll() {
   if (!ticking) {
     window.requestAnimationFrame(() => {
-      const scrollY = window.scrollY
-      isScrolled.value = scrollY > 40
-
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      scrollProgress.value = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollY / maxScroll) * 100)) : 0
+      isScrolled.value = window.scrollY > 40
       ticking = false
     })
     ticking = true
@@ -121,12 +116,6 @@ onUnmounted(() => {
           </svg>
         </button>
       </div>
-
-      <!-- Reading Progress Bar (2.5px) -->
-      <div
-        class="absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-[#00d1bc] via-[#20e9d6] to-[#0709a2] transition-[width] duration-75 pointer-events-none"
-        :style="{ width: `${scrollProgress}%` }"
-      />
     </nav>
 
     <!-- Mobile Dropdown Menu -->
