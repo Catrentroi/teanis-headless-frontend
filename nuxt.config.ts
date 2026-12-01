@@ -25,7 +25,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       meta: [
-        { name: 'viewport', content: 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' }
+        { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
@@ -74,7 +74,7 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: process.env.SITE_URL || 'https://teanis.com',
+    url: process.env.SITE_URL || 'https://teanis-headless-frontend.vercel.app/',
     name: 'Teanis Technologies'
   },
 
@@ -106,7 +106,7 @@ export default defineNuxtConfig({
     smtpPass: process.env.SMTP_PASS || '',
 
     public: {
-      siteUrl: process.env.SITE_URL || 'http://localhost:3000'
+      siteUrl: process.env.SITE_URL || (process.env.NODE_ENV === 'production' ? 'https://teanis-headless-frontend.vercel.app/' : 'http://localhost:3000')
     }
   },
 

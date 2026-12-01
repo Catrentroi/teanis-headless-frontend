@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'default' })
 
 const { fetchAboutPage } = useAboutPage()
-const { data: pageData } = await useAsyncData('about-page-data', () => fetchAboutPage('/'))
+const { data: pageData } = await useAsyncData('home-page-data', () => fetchAboutPage('/'))
 usePageSeo(pageData.value?.seo, {
   title: pageData.value?.hero?.title,
   description: pageData.value?.hero?.description,
