@@ -97,7 +97,7 @@ export const useAboutPage = () => {
         storyText: f.philStoryText,
         symbolTitle: f.philSymbolTitle,
         symbolDesc: f.philSymbolDesc,
-        symbolVideo: f.philSymbolVideo,
+        symbolVideo: '/video/video-1.mp4',
         symbolIcon: f.philSymbolIcon || '/images/philosophy/monogram-symbol.svg',
         closingText: f.philClosingText,
         bgColor: f.philBgColor
