@@ -168,6 +168,11 @@ landing-nuxt/
 
 ## 6. Nhật Ký Công Việc (Recent Work Log)
 
+### Phiên làm việc: 30/11/2026 (Chiều) - Rolling Window
+- **Custom Cursor GSAP (`app/components/ui/CustomCursor.vue`, `default.vue`, `figma-tokens.css`)**: Xây dựng trỏ chuột 2 lớp bằng SVG (`gsap.quickTo`, `shape-rendering="geometricPrecision"`, không upscale > `1.0`), dùng màu nghịch đảo `#FF2E43` + `mix-blend-difference` để hiển thị xanh ngọc bích `#00D1BC` trên nền trắng và tự đảo màu khi đi qua nút, link, tiêu đề `h1`/`h2` hay nền tối; nhận diện chuột qua `e.pointerType !== 'touch'` và tự ẩn trên `input`/`textarea`/`select`/`iframe`.
+- **Tinh Chỉnh `CoreValuesSection.vue`**: Thêm `relative z-20` cho `.core-values-title` để không bị vòng tròn xoay đè lên, đồng thời ẩn tiêu đề (`opacity: 0`) cho đến khi `ScrollTrigger` cuộn tới trên cả desktop và mobile.
+- **Email & Commit**: Cài đặt `nodemailer` + `@types/nodemailer` cho `server/api/contact.post.ts`, và commit toàn bộ thay đổi (`0d08b65`).
+
 ### Phiên làm việc: 27/11/2026 (Chiều) - Rolling Window
 - **Tạo Bộ Skill QA `headless-wp-landing-test` (`.agents/skills/headless-wp-landing-test/`)**:
   - Đóng gói 1 skill chính (`SKILL.md` Progressive Disclosure) kèm 4 checklists (`responsive`, `seo`, `content`, `css`) và 3 scripts Node.js zero-dependency (`qa-helpers.mjs`, `check-seo.mjs`, `check-content.mjs`).
@@ -188,16 +193,7 @@ landing-nuxt/
   - Đồng bộ `px-[15px]` trên mọi breakpoint cho toàn bộ section, `TheHeader` (đưa CTA sát hamburger trên tablet) và `TheFooter`; ẩn thanh cuộn toàn trang trong `figma-tokens.css`.
   - `CoreValuesSection`: dùng `gsap.matchMedia()` bỏ `pin` dưới `1024px` và đồng bộ `aspect-[684/284]`; `TimelineSection`: thêm nút điều hướng & thanh scroll ngang; `VisionMissionSection` & `HeroSection`: tối ưu padding và overlay text trên SVG ở mobile/tablet.
 
-### Phiên làm việc: 25/11/2026 (Chiều & Cuối ngày) - Rolling Window
-- **Tinh gọn Section Components (`/ponytail`)**:
-  - Tách Video Lightbox Modal từ `CompanyInfoSection.vue` sang `app/components/ui/VideoModal.vue` (`v-model`, `Escape`, khóa scroll `body`).
-  - Chuẩn hóa `withDefaults(defineProps<Props>(), ...)` thay cho fallback `|| '...'` rải rác trong `CompanyInfoSection.vue`, `PreFooterCtaSection.vue`, `TimelineSection.vue`, `CoreValuesSection.vue`.
-- **Cải tổ GSAP Scrollytelling & Lenis Smooth Scroll**:
-  - Cài `lenis` (`^1.3.28`) và đồng bộ với `ScrollTrigger.update` + `gsap.ticker` + `page:finish` refresh trong `app/plugins/gsap.client.ts`; tạo `app/composables/useStoryMotion.ts` (`getHeaderOffset`, `revealMaskedLines`).
-  - Nâng cấp nhịp kể chuyện toàn trang: `HeroSection` exit parallax, `CompanyInfoSection` masked reveal & video scale, `TimelineSection` header-aware pin & active milestone focus, `VisionMissionSection` mở đối xứng, `PreFooterCtaSection` reveal không động trục Y.
-  - `CoreValuesSection` $\rightarrow$ `BrandPhilosophySection`: Khắc phục header che tiêu đề bằng `getHeaderOffset()`, thêm bước ép 4 thẻ vào giữa rồi rơi xuống đáy nối sang giọt nước; thêm dao động lơ lửng liên tục (`play/pause` theo viewport) cho union shapes & monogram.
-
-*(Lịch sử các phiên làm việc chi tiết từ 25/11/2026 (Sáng) trở về trước đã được lưu trữ tại [docs/archive/WORK_LOG_2026_11.md](file:///d:/wordpress/headless/landing-nuxt/docs/archive/WORK_LOG_2026_11.md)).*
+*(Lịch sử các phiên làm việc chi tiết từ 25/11/2026 (Chiều & Cuối ngày) trở về trước đã được lưu trữ tại [docs/archive/WORK_LOG_2026_11.md](file:///d:/wordpress/headless/landing-nuxt/docs/archive/WORK_LOG_2026_11.md)).*
 
 ---
 

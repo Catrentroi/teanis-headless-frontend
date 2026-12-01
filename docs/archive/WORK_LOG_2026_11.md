@@ -6,6 +6,15 @@ Tài liệu này lưu trữ lịch sử các phiên làm việc và giai đoạn
 
 ## 1. Nhật Ký Chi Tiết Các Phiên Làm Việc Trước Đó
 
+### Phiên làm việc: 25/11/2026 (Chiều & Cuối ngày)
+- **Tinh gọn Section Components (`/ponytail`)**:
+  - Tách Video Lightbox Modal từ `CompanyInfoSection.vue` sang `app/components/ui/VideoModal.vue` (`v-model`, `Escape`, khóa scroll `body`).
+  - Chuẩn hóa `withDefaults(defineProps<Props>(), ...)` thay cho fallback `|| '...'` rải rác trong `CompanyInfoSection.vue`, `PreFooterCtaSection.vue`, `TimelineSection.vue`, `CoreValuesSection.vue`.
+- **Cải tổ GSAP Scrollytelling & Lenis Smooth Scroll**:
+  - Cài `lenis` (`^1.3.28`) và đồng bộ với `ScrollTrigger.update` + `gsap.ticker` + `page:finish` refresh trong `app/plugins/gsap.client.ts`; tạo `app/composables/useStoryMotion.ts` (`getHeaderOffset`, `revealMaskedLines`).
+  - Nâng cấp nhịp kể chuyện toàn trang: `HeroSection` exit parallax, `CompanyInfoSection` masked reveal & video scale, `TimelineSection` header-aware pin & active milestone focus, `VisionMissionSection` mở đối xứng, `PreFooterCtaSection` reveal không động trục Y.
+  - `CoreValuesSection` $\rightarrow$ `BrandPhilosophySection`: Khắc phục header che tiêu đề bằng `getHeaderOffset()`, thêm bước ép 4 thẻ vào giữa rồi rơi xuống đáy nối sang giọt nước; thêm dao động lơ lửng liên tục (`play/pause` theo viewport) cho union shapes & monogram.
+
 ### Phiên làm việc: 25/11/2026 (Sáng)
 - **Chuẩn hóa UI/Layout Theo Figma (Header $\rightarrow$ Footer)**:
   - `TheHeader`: Bỏ magnetic/parallax ở nút CTA, giảm hover logo xuống `hover:scale-[1.03]`.

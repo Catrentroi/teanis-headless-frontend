@@ -5,53 +5,79 @@ interface FooterLink {
   isExternal?: boolean
 }
 
-const companyLinks: FooterLink[] = [
-  { label: 'Giới thiệu', href: '/#about' },
-  {
-    label: 'Portfolio',
-    href: 'https://docs.google.com/presentation/d/e/2PACX-1vSsYfVWZIePxGwn2ZQ8lqBJ0sw56XkKGWAYA4GRfVgyzezW30NpwPHGZJjV5md65996R6yi9Ov2o5Vu/pub?start=false&loop=false&delayms=5000',
-    isExternal: true
-  },
-  {
-    label: 'Tuyển dụng',
-    href: 'https://www.linkedin.com/company/teanis-technologies/posts/?feedView=all',
-    isExternal: true
-  },
-  {
-    label: 'Life at Teanis',
-    href: 'https://www.facebook.com/teanis.technologies',
-    isExternal: true
-  },
-  { label: 'Bài viết', href: '/#blog' }
+interface WpMenuNode {
+  slug?: string
+  locations?: string[]
+  menuItems?: { nodes?: Array<{ label?: string; url?: string; target?: string }> }
+}
+
+const mapMenuItems = (
+  nodes: Array<{ label?: string; url?: string; target?: string }> | undefined
+): FooterLink[] => {
+  if (!nodes?.length) return []
+  return nodes
+    .filter((n): n is { label: string; url: string; target?: string } => Boolean(n?.label && n?.url))
+    .map((n) => {
+      const href = n.url.trim()
+      const isExternal = n.target === '_blank' || (/^https?:\/\//i.test(href) && !href.includes('headless-landing.local'))
+      return {
+        label: n.label,
+        href: isExternal ? href : (href.replace(/^https?:\/\/[^/]+/, '') || '/'),
+        isExternal
+      }
+    })
+}
+
+const { query } = useWpApi()
+const { data: footerMenus } = await useAsyncData('footer-menus', () =>
+  query<{ menus?: { nodes?: WpMenuNode[] } }>(`
+    query GetFooterMenus {
+      menus(first: 20) {
+        nodes {
+          slug
+          locations
+          menuItems(first: 20) {
+            nodes { label url target }
+          }
+        }
+      }
+    }
+  `).catch(() => ({ menus: { nodes: [] } }))
+)
+
+const findMenu = (slug: string, location: string) =>
+  footerMenus.value?.menus?.nodes?.find(
+    m => m.slug === slug || m.locations?.includes(location)
+  )
+
+const companyLinks = computed(() =>
+  mapMenuItems(findMenu('footer-company', 'FOOTER_COMPANY')?.menuItems?.nodes)
+)
+
+const serviceLinks = computed(() =>
+  mapMenuItems(findMenu('footer-services', 'FOOTER_SERVICES')?.menuItems?.nodes)
+)
+
+const socialMetaMap = [
+  { key: 'facebook', icon: '/images/footer/facebook.svg', iconClass: 'w-[14px] h-auto' },
+  { key: 'linkedin', icon: '/images/footer/linkedin.svg', iconClass: 'w-[22px] h-auto' },
+  { key: 'youtube', icon: '/images/footer/youtube.svg', iconClass: 'w-[26px] h-auto' }
 ]
 
-const serviceLinks: FooterLink[] = [
-  { label: 'Solution Consultant', href: '/#services' },
-  { label: 'IoT Solutions', href: '/#services' },
-  { label: 'Enterprise Solutions', href: '/#services' },
-  { label: 'AI Solutions', href: '/#services' }
-]
-
-const socialLinks = [
-  {
-    name: 'Facebook',
-    href: 'https://www.facebook.com/teanis.technologies',
-    icon: '/images/footer/facebook.svg',
-    iconClass: 'w-[14px] h-auto'
-  },
-  {
-    name: 'LinkedIn',
-    href: 'https://www.linkedin.com/company/teanis-technologies/posts/?feedView=all',
-    icon: '/images/footer/linkedin.svg',
-    iconClass: 'w-[22px] h-auto'
-  },
-  {
-    name: 'YouTube',
-    href: 'https://www.youtube.com/@teanistechnologies',
-    icon: '/images/footer/youtube.svg',
-    iconClass: 'w-[26px] h-auto'
-  }
-]
+const socialLinks = computed(() => {
+  const nodes = findMenu('footer-social', 'FOOTER_SOCIAL')?.menuItems?.nodes
+  if (!nodes?.length) return []
+  return nodes
+    .filter((n): n is { label: string; url: string } => Boolean(n?.label && n?.url))
+    .map((n) => {
+      const hay = `${n.label} ${n.url}`.toLowerCase()
+      const meta = socialMetaMap.find(m => hay.includes(m.key))
+      return meta
+        ? { name: n.label, href: n.url.trim(), icon: meta.icon, iconClass: meta.iconClass }
+        : null
+    })
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+})
 </script>
 
 <template>
@@ -96,7 +122,7 @@ const socialLinks = [
           </p>
 
           <!-- Socials -->
-          <div class="mt-8 lg:mt-[40px] flex items-center gap-5 sm:gap-[41px]">
+          <div v-if="socialLinks.length" class="mt-8 lg:mt-[40px] flex items-center gap-5 sm:gap-[41px]">
             <a
               v-for="social in socialLinks"
               :key="social.name"
@@ -120,7 +146,7 @@ const socialLinks = [
           class="flex flex-row flex-wrap sm:flex-nowrap items-start justify-between gap-12 sm:gap-20 lg:gap-0 lg:w-[508px] w-full shrink-0"
         >
           <!-- Cột Công ty -->
-          <div class="flex flex-col items-start min-w-[130px]">
+          <div v-if="companyLinks.length" class="flex flex-col items-start min-w-[130px]">
             <h3 class="text-ds-24 text-[#00d1bc] font-normal mb-2">
               Công ty
             </h3>
@@ -148,7 +174,7 @@ const socialLinks = [
           </div>
 
           <!-- Cột Dịch vụ -->
-          <div class="flex flex-col items-start min-w-[180px]">
+          <div v-if="serviceLinks.length" class="flex flex-col items-start min-w-[180px]">
             <h3 class="text-ds-24 text-[#00d1bc] font-normal mb-2">
               Dịch vụ
             </h3>

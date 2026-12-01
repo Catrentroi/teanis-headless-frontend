@@ -17,15 +17,42 @@ interface Props {
   bgColor?: string
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  title: 'Giá trị cốt lõi',
-  bgColor: '#FFFFFF',
-})
+const props = defineProps<Props>()
 
 const sectionRef = ref<HTMLElement | null>(null)
 const isInteractive = ref(false)
 let ctx: gsap.Context | null = null
 let wheelTween: gsap.core.Tween | null = null
+let audioCtx: AudioContext | null = null
+let lastTickTime = 0
+let lastTickStep = -1
+
+const playDialTick = () => {
+  if (!import.meta.client) return
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    if (!audioCtx) audioCtx = new AudioCtx()
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {})
+      return
+    }
+    const now = audioCtx.currentTime
+    const osc = audioCtx.createOscillator()
+    const gain = audioCtx.createGain()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(1450, now)
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.016)
+    gain.gain.setValueAtTime(0.075, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.016)
+    osc.connect(gain)
+    gain.connect(audioCtx.destination)
+    osc.start(now)
+    osc.stop(now + 0.018)
+  } catch {
+    // Ignore audio errors when browser blocks autoplay
+  }
+}
 
 const onCardMove = (e: MouseEvent) => {
   if (!isInteractive.value) return
@@ -57,14 +84,6 @@ const onCardLeave = (e: MouseEvent) => {
 }
 const { getHeaderOffset, prefersReducedMotion, revealMaskedLines } = useStoryMotion()
 
-// Default fallback items from Figma node 1:861
-const defaultValues: ValueCard[] = [
-  { symbol: 'S', title: 'Steadfastness', desc: 'Kiên định trong mục tiêu, lý tưởng.' },
-  { symbol: 'F', title: 'Flexibility', desc: 'Linh hoạt trong cách làm, quá trình.' },
-  { symbol: 'P', title: 'Passion', desc: 'Nhiệt huyết, đam mê trong phẩm chất.' },
-  { symbol: 'B', title: 'Breakthrough', desc: 'Đột phá trong kết quả, thành tựu.' }
-]
-
 const visualConfigs = [
   { symbol: 'S', bg: '/images/values/card-s.webp', hoverBg: '/images/values/card-s-hover.svg', pad: 'pt-8 xl:pt-16 pl-5 pr-[32%] sm:pl-8 sm:pr-[34%] xl:pl-[40px] xl:pr-[200px] w-full', isDarkHover: true },
   { symbol: 'F', bg: '/images/values/card-f.webp', hoverBg: '/images/values/card-f-hover.svg', pad: 'pt-8 xl:pt-16 pl-[38%] pr-5 sm:pl-[38%] sm:pr-6 xl:pl-[277px] xl:pr-10 w-full', isDarkHover: true },
@@ -73,11 +92,14 @@ const visualConfigs = [
 ]
 
 const cards = computed(() => {
-  const list = props.values && props.values.length > 0 ? props.values : defaultValues
-  return visualConfigs.map((cfg, idx) => {
-    const data = list.find(v => v.symbol?.toUpperCase() === cfg.symbol) || list[idx] || defaultValues[idx]
-    return { ...cfg, ...data }
-  })
+  const list = props.values
+  if (!list?.length) return []
+  return visualConfigs
+    .map((cfg, idx) => {
+      const data = list.find(v => v.symbol?.toUpperCase() === cfg.symbol) || list[idx]
+      return data ? { ...cfg, ...data } : null
+    })
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
 })
 
 onMounted(() => {
@@ -156,27 +178,39 @@ onMounted(() => {
       ] as const
 
       gsap.set('.core-values-title', { y: 20, opacity: 0 })
-      gsap.set('.center-arrows-wrapper', { scale: 0.65, opacity: 0.35, rotation: -20 })
-      gsap.set('.core-energy-glow', { scale: 0.55, opacity: 0.3 })
-      gsap.set('.core-shockwave-ring', { scale: 0.25, opacity: 0 })
-      gsap.set('.value-card .card-title', { y: 14, opacity: 0 })
-      gsap.set('.value-card .card-desc', { y: 22, opacity: 0 })
-      chapters.forEach((c, idx) => {
-        gsap.set(c.sel, { transformPerspective: 1200, xPercent: c.cx, yPercent: c.cy, scale: 0.42, opacity: 0, zIndex: 20 - idx })
-      })
+      gsap.set('.center-arrows-wrapper', { x: '50vw', scale: 1.35, opacity: 0, rotation: -30 })
+      gsap.set('.core-energy-glow', { x: '50vw', scale: 0.9, opacity: 0 })
+      gsap.set('.core-shockwave-ring', { scale: 0.2, opacity: 0 })
+      gsap.set('.value-card .card-title', { y: 10, opacity: 1 })
+      gsap.set('.value-card .card-desc', { y: 14, opacity: 1 })
+      gsap.set('.value-card-s', { xPercent: 32, yPercent: 105, scale: 0.88, rotation: -4, opacity: 0, zIndex: 20 })
+      gsap.set('.value-card-p', { xPercent: 34, yPercent: 18, scale: 0.86, rotation: -5, opacity: 0, zIndex: 19 })
+      gsap.set('.value-card-f', { xPercent: -32, yPercent: 105, scale: 0.88, rotation: 4, opacity: 0, zIndex: 18 })
+      gsap.set('.value-card-b', { xPercent: -34, yPercent: 18, scale: 0.86, rotation: 5, opacity: 0, zIndex: 17 })
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.value,
           start: () => `top ${getHeaderOffset(-50)}px`,
-          end: '+=4000',
+          end: '+=4600',
           invalidateOnRefresh: true,
           pin: true,
           pinSpacing: true,
-          scrub: 1.0,
+          scrub: 1.5,
           anticipatePin: 1,
           onUpdate: (self) => {
-            const inRestZone = self.progress >= 0.81 && self.progress < 0.90
+            const p = self.progress
+            const inDialTickZone = (p >= 0.18 && p <= 0.28) || (p >= 0.50 && p <= 0.60)
+            if (inDialTickZone) {
+              const step = Math.floor(p * 110)
+              const nowMs = Date.now()
+              if (step !== lastTickStep && nowMs - lastTickTime >= 75) {
+                lastTickStep = step
+                lastTickTime = nowMs
+                playDialTick()
+              }
+            }
+            const inRestZone = p >= 0.81 && p < 0.905
             if (inRestZone !== isInteractive.value) {
               isInteractive.value = inRestZone
               if (inRestZone) {
@@ -193,35 +227,51 @@ onMounted(() => {
         }
       })
 
+      // Phase 1: Nửa vòng xoay 1.5x mép PHẢI -> S vào sát vòng -> S trượt cong lên & fade mượt -> P đẩy lên
       tl.to('.core-values-title', { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0)
+        .to('.center-arrows-wrapper', { opacity: 0.78, scale: 1.45, rotation: -12, duration: 0.75, ease: 'power2.out' }, 0.05)
+        .to('.core-energy-glow', { opacity: 0.5, scale: 1.2, duration: 0.75, ease: 'power2.out' }, 0.05)
+        .to('.value-card-s', { xPercent: 22, yPercent: 54, scale: 1.02, rotation: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }, 0.75)
+        .to('.value-card-s .card-title, .value-card-s .card-desc', { y: 0, duration: 0.6, ease: 'power2.out' }, 0.85)
+        .to('.center-arrows-wrapper', { rotation: 48, duration: 1.2, ease: 'power2.inOut' }, 2.20)
+        .to('.value-card-s', { xPercent: 34, yPercent: -30, scale: 0.78, rotation: 5, opacity: 0, duration: 0.8, ease: 'power2.inOut' }, 2.20)
+        .to('.value-card-p', { xPercent: 22, yPercent: -54, scale: 1.02, rotation: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, 2.70)
+        .to('.value-card-p .card-title, .value-card-p .card-desc', { y: 0, duration: 0.6, ease: 'power2.out' }, 2.80)
 
-      // 4 Chương Storytelling chậm rãi trong đường hầm chiều sâu
-      chapters.forEach((c, idx) => {
-        const t = 0.2 + idx * 2.15
-        tl.to(c.sel, { scale: 1.08, opacity: 1, duration: 0.85, ease: 'power2.out' }, t)
-          .to('.center-arrows-wrapper', { rotation: (idx + 1) * 45, duration: 0.9, ease: 'sine.inOut' }, t)
-          .to(`${c.sel} .card-title`, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, t + 0.3)
-          .to(`${c.sel} .card-desc`, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, t + 0.6)
-          .to(c.sel, { scale: 1.4, opacity: 0, duration: 0.65, ease: 'power2.in' }, t + 1.5)
-      })
+      // Phase 2: P trượt cong lên thoát -> Vòng xoay nhảy sang mép TRÁI -> F -> F trượt cong lên & fade -> B đẩy lên
+      tl.to('.value-card-p', { xPercent: 34, yPercent: -120, scale: 0.78, rotation: 5, opacity: 0, duration: 0.7, ease: 'power2.inOut' }, 4.10)
+        .to('.center-arrows-wrapper', { x: '-50vw', rotation: -12, duration: 0.8, ease: 'power3.inOut' }, 4.25)
+        .to('.core-energy-glow', { x: '-50vw', duration: 0.8, ease: 'power3.inOut' }, 4.25)
+        .to('.value-card-f', { xPercent: -22, yPercent: 54, scale: 1.02, rotation: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }, 4.95)
+        .to('.value-card-f .card-title, .value-card-f .card-desc', { y: 0, duration: 0.6, ease: 'power2.out' }, 5.05)
+        .to('.center-arrows-wrapper', { rotation: -72, duration: 1.2, ease: 'power2.inOut' }, 6.35)
+        .to('.value-card-f', { xPercent: -34, yPercent: -30, scale: 0.78, rotation: -5, opacity: 0, duration: 0.8, ease: 'power2.inOut' }, 6.35)
+        .to('.value-card-b', { xPercent: -22, yPercent: -54, scale: 1.02, rotation: 0, opacity: 1, duration: 0.9, ease: 'power3.out' }, 6.85)
+        .to('.value-card-b .card-title, .value-card-b .card-desc', { y: 0, duration: 0.6, ease: 'power2.out' }, 6.95)
 
-      // 2x2 Grand Reveal: Cả 4 mảnh ghép lùi về vị trí bức tranh tổng thể
-      tl.set('.value-card .card-title, .value-card .card-desc', { y: 0, opacity: 1 }, 8.8)
-        .to('.value-card', { xPercent: 0, yPercent: 0, scale: 1, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power3.out' }, 8.85)
-        .to('.center-arrows-wrapper', { scale: 1, opacity: 0.78, rotation: 225, duration: 0.9, ease: 'power2.out' }, 8.85)
-        .to('.core-energy-glow', { scale: 0.9, opacity: 0.55, duration: 0.9, ease: 'power2.out' }, 8.85)
-        .fromTo('.core-shockwave-ring', { scale: 0.25, opacity: 0 }, { scale: 1.75, keyframes: { opacity: [0, 0.75, 0] }, duration: 0.7, ease: 'power2.out' }, 9.55)
-        .to({}, { duration: 1.1 }, 9.75)
-
-      // Vortex Implosion nối sang giọt nước
-      tl.to('.core-values-title', { opacity: 0, y: -24, scale: 0.94, duration: 0.45, ease: 'power2.in' }, 10.85)
-        .to('.core-energy-glow', { scale: 1.25, opacity: 0.9, duration: 0.4, ease: 'power2.out' }, 10.85)
-        .to('.core-energy-glow', { scale: 0.34, opacity: 0.92, duration: 0.5, ease: 'power2.inOut' }, 11.25)
-        .to('.center-arrows-wrapper', { rotation: '+=320', scale: 0.24, opacity: 0.95, duration: 0.95, ease: 'power2.inOut' }, 10.85)
+      // Phase 3: Tụ vào trung tâm & thu nhỏ -> Nổ bung thành Grid 2x2
+      tl.to('.value-card-b', { xPercent: -34, yPercent: -120, scale: 0.72, rotation: -5, opacity: 0, duration: 0.65, ease: 'power2.inOut' }, 8.15)
+        .to('.center-arrows-wrapper', { x: 0, scale: 0.24, rotation: 110, opacity: 0.95, duration: 0.95, ease: 'power2.inOut' }, 8.25)
+        .to('.core-energy-glow', { x: 0, scale: 0.35, opacity: 0.85, duration: 0.95, ease: 'power2.inOut' }, 8.25)
       chapters.forEach(c => {
-        tl.to(c.sel, { x: c.vx, y: c.vy, z: -220, rotateY: c.vrY, rotateX: c.vrX, rotation: 24, scale: 0.2, opacity: 0, duration: 0.95, ease: 'power2.inOut' }, 10.85)
+        tl.set(c.sel, { xPercent: c.cx, yPercent: c.cy, scale: 0.18, rotation: 0, opacity: 0 }, 9.15)
       })
-      tl.to('.core-values-stage', { y: 70, duration: 0.45, ease: 'power2.out' }, 11.55)
+      tl.set('.value-card .card-title, .value-card .card-desc', { y: 0, opacity: 1 }, 9.15)
+        .fromTo('.core-shockwave-ring', { scale: 0.2, opacity: 0 }, { scale: 1.85, keyframes: { opacity: [0, 0.8, 0] }, duration: 0.75, ease: 'power2.out' }, 9.25)
+        .to('.center-arrows-wrapper', { scale: 1, opacity: 0.78, rotation: 225, duration: 0.9, ease: 'power3.out' }, 9.25)
+        .to('.core-energy-glow', { scale: 0.9, opacity: 0.55, duration: 0.9, ease: 'power2.out' }, 9.25)
+        .to('.value-card', { xPercent: 0, yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.95, stagger: 0.06, ease: 'back.out(1.2)' }, 9.30)
+        .to({}, { duration: 1.2 }, 10.25)
+
+      // Vortex Implosion nối sang giọt nước (Outro giữ nguyên)
+      tl.to('.core-values-title', { opacity: 0, y: -24, scale: 0.94, duration: 0.45, ease: 'power2.in' }, 11.45)
+        .to('.core-energy-glow', { scale: 1.25, opacity: 0.9, duration: 0.4, ease: 'power2.out' }, 11.45)
+        .to('.core-energy-glow', { scale: 0.34, opacity: 0.92, duration: 0.5, ease: 'power2.inOut' }, 11.85)
+        .to('.center-arrows-wrapper', { rotation: '+=320', scale: 0.24, opacity: 0.95, duration: 0.95, ease: 'power2.inOut' }, 11.45)
+      chapters.forEach(c => {
+        tl.to(c.sel, { x: c.vx, y: c.vy, z: -220, rotateY: c.vrY, rotateX: c.vrX, rotation: 24, scale: 0.2, opacity: 0, duration: 0.95, ease: 'power2.inOut' }, 11.45)
+      })
+      tl.to('.core-values-stage', { y: 70, duration: 0.45, ease: 'power2.out' }, 12.15)
 
       // Khi CoreValues unpin và trôi lên, hạt nhân rơi xuống mép dưới nối sang giọt nước
       gsap.fromTo(
@@ -247,6 +297,8 @@ onMounted(() => {
 onUnmounted(() => {
   wheelTween?.kill()
   ctx?.revert()
+  audioCtx?.close().catch(() => {})
+  audioCtx = null
 })
 </script>
 
@@ -255,12 +307,12 @@ onUnmounted(() => {
     id="core-values"
     ref="sectionRef"
     class="py-12 lg:pt-[56px] lg:pb-10 lg:min-h-[calc(100vh-80px)] flex flex-col justify-center relative overflow-hidden transition-colors duration-300"
-    :style="{ backgroundColor: bgColor || '#F0F0F0' }"
+    :style="{ backgroundColor: bgColor }"
   >
     <div class="max-w-[1400px] mx-auto px-[15px] w-full relative">
 
       <!-- Section Title (Figma node 1:862)s -->
-      <div class="core-values-title relative z-20 text-center mb-7 sm:mb-8 lg:mb-[20px]">
+      <div v-if="title" class="core-values-title relative z-20 text-center mb-7 sm:mb-8 lg:mb-[20px]">
         <h2 class="text-2xl sm:text-3xl lg:text-ds-36 font-bold text-[#141414] tracking-tight">
           {{ title }}
         </h2>
@@ -296,6 +348,7 @@ onUnmounted(() => {
         <!-- 4 Service Cards Grid (Figma node 1:871) -->
         <!-- Exact gap from Figma: gap-x-[31px] gap-y-[23px] -->
         <div
+          v-if="cards.length"
           :class="[
             'core-values-grid relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-x-[31px] lg:gap-y-[23px] w-full max-w-[1400px] mx-auto',
             { 'is-interactive': isInteractive }

@@ -138,10 +138,10 @@ onUnmounted(() => {
       </div>
 
       <!-- 2-column layout matching Figma node 1:666 (Company Overview) -->
-      <div class="flex flex-col lg:flex-row lg:items-center gap-8 lg:gap-[32px]">
+      <div class="flex flex-col xl:flex-row xl:items-center gap-8 xl:gap-[32px]">
 
         <!-- Left Column: Details (Figma node 1:667 — w: 684px, pt: 40px, pr: 40px) -->
-        <div class="w-full lg:w-[684px] lg:shrink-0 lg:pt-[40px] lg:pr-[40px]">
+        <div class="w-full xl:flex-1 xl:min-w-0 min-[1440px]:w-[684px] min-[1440px]:flex-none min-[1440px]:shrink-0 xl:pt-[40px] xl:pr-[24px] min-[1440px]:pr-[40px]">
 
           <!-- Brand Title & Phonetic (Figma node 1:668 — mb: 40px to content) -->
           <div class="info-reveal mb-6 lg:mb-[40px]">
@@ -163,7 +163,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Content Container (Figma node 1:675 — pr: 82px => 562px text width) -->
-          <div class="lg:pr-[82px]">
+          <div class="xl:pr-[32px] min-[1440px]:pr-[82px]">
             <!-- Description paragraph (Figma node 1:676 — mb: 24px) -->
             <p v-if="description" class="info-reveal text-[#141414] text-ds-18 font-normal leading-[1.5] mb-[24px]">
               {{ description }}
@@ -215,11 +215,11 @@ onUnmounted(() => {
         </div>
 
         <!-- Right Column: Video & 10+ Experience Fixed Layers Card (Figma node 1:772 / 1:776 — w: 683px, align left so 734px card overflows right) -->
-        <div class="w-full lg:w-[683px] lg:shrink-0 flex flex-col items-start">
+        <div class="w-full xl:w-[49%] xl:min-w-0 min-[1440px]:w-[683px] min-[1440px]:shrink-0 flex flex-col items-center xl:items-start">
 
           <!-- Layered Video Card Container (Figma 1:776 — 734x504) -->
           <div
-            class="video-card-container group/video relative w-full lg:w-[734px] max-w-none aspect-[735/504] flex items-center justify-center"
+            class="video-card-container group/video relative w-full max-w-[734px] min-[1440px]:w-[734px] min-[1440px]:max-w-none aspect-[735/504] flex items-center justify-center"
           >
 
             <!-- Layer 1: Background Mint Tilted Shape (Figma node 1:777 / 1:778) -->
@@ -299,7 +299,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Below Card Row: Note & "View Profile" CTA Button (Figma node 1:773) -->
-          <div v-if="profileNote || ctaText" class="w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-[20px] mt-6 sm:mt-8 lg:mt-[45px] py-2 lg:py-[10px] px-0 lg:pl-[20px] lg:pr-[10px]">
+          <div v-if="profileNote || ctaText" class="w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-[20px] mt-6 sm:mt-8 xl:mt-[45px] py-2 xl:py-[10px] px-0 xl:pl-[20px] xl:pr-[10px]">
             <span v-if="profileNote" class="text-[#141414] text-ds-18 font-normal text-center sm:text-left">
               {{ profileNote }}
             </span>
